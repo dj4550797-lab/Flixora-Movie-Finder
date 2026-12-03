@@ -362,46 +362,62 @@ window.FlixoraAdmin = (() => {
 
           <div class="liquid-glass rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-xs font-bold uppercase text-zinc-300">Visual Ad Placement Map (Where &amp; How Ads Appear)</h4>
-              <div class="flex items-center gap-2">
-                <span id="adPreviewScriptStatus" class="text-[11px] text-[#a8c7fa]">Checking ad scripts...</span>
-                <button type="button" onclick="const f=document.getElementById('adminLivePreviewFrame');if(f)f.src='index.html?preview='+Date.now()" class="m3-nav-btn px-3 py-1 rounded-full text-[11px] cursor-pointer">↻ Reload Preview</button>
-              </div>
+              <h4 class="text-xs font-bold uppercase text-zinc-300">Ad Placement Preview (Where &amp; How Ads Appear — No Live Site Loaded)</h4>
+              <span id="adPreviewScriptStatus" class="text-[11px] text-[#a8c7fa]">Checking ad scripts...</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-[11px]">
-              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
-                <p class="font-bold text-white">1. Homepage (Above Rows)</p>
-                <p class="text-zinc-400">Slot: <code>#adSlotHomepage</code></p>
-                <p class="${cfg.placements?.homepage && cfg.enabled ? 'text-emerald-300' : 'text-zinc-400'}">AdSense: ${cfg.placements?.homepage && cfg.enabled ? 'Active Banner' : 'Off'} • Adsterra: ${cfg.adsterra?.enabled !== false ? 'Popunder + Social Bar' : 'Off'}</p>
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-2">
+                <p class="font-bold text-white">1. Homepage</p>
+                <div class="border border-white/10 rounded-lg p-2 space-y-1.5 bg-black/40">
+                  <div class="h-3 rounded bg-white/10 w-full"></div>
+                  <div class="h-7 rounded border border-dashed border-[#a8c7fa]/60 bg-[#004a77]/30 flex items-center justify-center text-[9px] text-[#c2e7ff]">AD BANNER (#adSlotHomepage)</div>
+                  <div class="grid grid-cols-4 gap-1"><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div></div>
+                </div>
+                <p class="text-zinc-400">Banner + Popunder + Social Bar</p>
               </div>
-              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-2">
                 <p class="font-bold text-white">2. Movies / TV / Anime / K-Drama</p>
-                <p class="text-zinc-400">Slot: <code>#adSlotDedicated</code></p>
-                <p class="${cfg.placements?.homepage && cfg.enabled ? 'text-emerald-300' : 'text-zinc-400'}">AdSense: ${cfg.placements?.homepage && cfg.enabled ? 'Active Banner' : 'Off'} • Adsterra: ${cfg.adsterra?.enabled !== false ? 'Popunder + Social Bar' : 'Off'}</p>
+                <div class="border border-white/10 rounded-lg p-2 space-y-1.5 bg-black/40">
+                  <div class="h-3 rounded bg-white/10 w-2/3"></div>
+                  <div class="h-7 rounded border border-dashed border-[#a8c7fa]/60 bg-[#004a77]/30 flex items-center justify-center text-[9px] text-[#c2e7ff]">AD BANNER (#adSlotDedicated)</div>
+                  <div class="grid grid-cols-4 gap-1"><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div></div>
+                </div>
+                <p class="text-zinc-400">Banner + Popunder + Social Bar</p>
               </div>
-              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-2">
                 <p class="font-bold text-white">3. Movie Details Modal</p>
-                <p class="text-zinc-400">Slot: <code>#adSlotDetails</code> (Above Dub Info)</p>
-                <p class="${cfg.placements?.movieDetails && cfg.enabled ? 'text-emerald-300' : 'text-zinc-400'}">AdSense: ${cfg.placements?.movieDetails && cfg.enabled ? 'Active Banner' : 'Off'}</p>
+                <div class="border border-white/10 rounded-lg p-2 space-y-1.5 bg-black/40">
+                  <div class="h-4 rounded bg-white/10 w-full"></div>
+                  <div class="h-4 rounded bg-white/10 w-3/4"></div>
+                  <div class="h-7 rounded border border-dashed border-[#a8c7fa]/60 bg-[#004a77]/30 flex items-center justify-center text-[9px] text-[#c2e7ff]">AD BANNER (#adSlotDetails)</div>
+                  <div class="h-3 rounded bg-white/10 w-1/2"></div>
+                </div>
+                <p class="text-zinc-400">Above Dubbed Languages</p>
               </div>
-              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-2">
                 <p class="font-bold text-white">4. Search Results Page</p>
-                <p class="text-zinc-400">Slot: <code>#adSlotSearch</code> (Below Results)</p>
-                <p class="${cfg.placements?.searchResults && cfg.enabled ? 'text-emerald-300' : 'text-zinc-400'}">AdSense: ${cfg.placements?.searchResults && cfg.enabled ? 'Active Banner' : 'Off'}</p>
+                <div class="border border-white/10 rounded-lg p-2 space-y-1.5 bg-black/40">
+                  <div class="grid grid-cols-4 gap-1"><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div></div>
+                  <div class="h-7 rounded border border-dashed border-[#a8c7fa]/60 bg-[#004a77]/30 flex items-center justify-center text-[9px] text-[#c2e7ff]">AD BANNER (#adSlotSearch)</div>
+                </div>
+                <p class="text-zinc-400">Below Search Grid</p>
               </div>
-              <div class="bg-[#111318] border border-rose-500/30 rounded-xl p-3 space-y-1">
-                <p class="font-bold text-rose-300">5. 18+ Page (Restricted)</p>
-                <p class="text-zinc-400">Google AdSense: <b>Always Excluded</b></p>
-                <p class="text-rose-200">Adult Ad Script: ${cfg.adsterra?.adultUrl ? 'Configured' : 'Not Configured'}</p>
+              <div class="bg-[#111318] border border-rose-500/30 rounded-xl p-3 space-y-2">
+                <p class="font-bold text-rose-300">5. 18+ Page</p>
+                <div class="border border-rose-500/20 rounded-lg p-2 space-y-1.5 bg-black/40">
+                  <div class="h-7 rounded border border-dashed border-rose-400/50 bg-rose-500/15 flex items-center justify-center text-[9px] text-rose-200">18+ ADULT AD ONLY</div>
+                  <div class="grid grid-cols-4 gap-1"><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div><div class="h-6 rounded bg-white/10"></div></div>
+                </div>
+                <p class="text-rose-200">AdSense Excluded • Adult Script: ${cfg.adsterra?.adultUrl || cfg.adsterra?.adultBannerHtml ? 'Active' : 'Off'}</p>
               </div>
-              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
-                <p class="font-bold text-white">6. Devices Enabled</p>
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-2">
+                <p class="font-bold text-white">6. Floating &amp; Click Ads</p>
+                <div class="border border-white/10 rounded-lg p-2 space-y-1.5 bg-black/40">
+                  <div class="h-6 rounded bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-[9px] text-emerald-200">Social Bar (Bottom/Corner)</div>
+                  <div class="h-6 rounded bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-[9px] text-amber-200">Popunder (On User Click)</div>
+                </div>
                 <p class="text-zinc-400">Desktop: ${cfg.placements?.desktop !== false ? 'Yes' : 'No'} • Mobile: ${cfg.placements?.mobile !== false ? 'Yes' : 'No'}</p>
-                <p class="text-[#a8c7fa]">Note: Live ads fill only on your registered domain, not localhost.</p>
               </div>
-            </div>
-            <div class="rounded-2xl overflow-hidden border border-white/15 bg-black h-[340px]">
-              <iframe id="adminLivePreviewFrame" src="index.html?preview=1" title="Flixora Live Ad Preview" class="w-full h-full border-0"></iframe>
             </div>
           </div>
 
