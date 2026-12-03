@@ -1,0 +1,5 @@
+.env
+_backup_original/
+node_modules/
+data/
+uploads/

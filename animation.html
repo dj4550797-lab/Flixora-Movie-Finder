@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Flixora Watch Me — Powered by Flixora</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Three.js & GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #e50914;
+      --accent: #00f2fe;
+      --gold: #ffb703;
+      --green: #00e676;
+      --purple: #b5179e;
+      --bg: #030307;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg);
+      font-family: 'Outfit', 'Montserrat', sans-serif;
+      color: #ffffff;
+    }
+
+    /* =====================================================================
+       1. 12-TILE BACKGROUND MOVIE WALL + 3D WEBGL (Always Visible & Zero Lag)
+       ===================================================================== */
+    #bg-running-wall {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 118%;
+      z-index: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 0.8vw;
+      padding: 0.8vw;
+      opacity: 0.28;
+      pointer-events: none;
+      animation: wallGlide 18s linear infinite alternate;
+    }
+
+    @keyframes wallGlide {
+      0% { transform: translateY(0%); }
+      100% { transform: translateY(-10%); }
+    }
+
+    .bg-tile {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #090912;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .bg-tile img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bg-tile-bar {
+      height: 24px;
+      flex-shrink: 0;
+      background: #0d0d18;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      letter-spacing: 0.8px;
+      border-top: 1px solid rgba(229,9,20,0.5);
+    }
+
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(3,3,7,0.2) 0%, rgba(3,3,7,0.86) 95%);
+    }
+
+    /* =====================================================================
+       2. STRICT SAFE-VIEWPORT STAGE (Fits 100% Inside Mobile & Fills Laptop Big)
+       ===================================================================== */
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding: 2vh 2.5vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .scene-box {
+      width: 95vw;
+      max-width: 1720px;
+      height: 93vh;
+      height: 93dvh;
+      max-height: 980px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.9vh;
+    }
+
+    /* =====================================================================
+       3. DETAILED HEADER + MOVIE SITE STATS BAR
+       ===================================================================== */
+    .scene-header {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .top-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 0.4vh;
+    }
+
+    .meta-pill {
+      padding: 3px 10px;
+      border-radius: 50px;
+      background: rgba(229, 9, 20, 0.28);
+      border: 1px solid var(--primary);
+      color: #ffffff;
+      font-size: clamp(0.58rem, 0.85vw, 0.85rem);
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .meta-pill.cyan {
+      background: rgba(0, 242, 254, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .meta-pill.gold {
+      background: rgba(255, 183, 3, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .meta-pill.green {
+      background: rgba(0, 230, 118, 0.2);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .super-title {
+      width: 100%;
+      margin: 0 auto 0.4vh auto;
+      font-size: clamp(1.3rem, 3.1vw, 3.3rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      line-height: 1.06;
+      color: #ffffff;
+      text-shadow: 0 6px 20px rgba(0,0,0,0.95);
+      text-align: center;
+    }
+
+    .highlight-red { color: #ff1e38; }
+    .highlight-cyan { color: #00f2fe; }
+    .highlight-gold { color: #ffb703; }
+
+    .subtitle-bar {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      background: rgba(14, 14, 24, 0.94);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 0.55vh 1.4vw;
+      border-radius: 8px;
+      font-size: clamp(0.68rem, 1.05vw, 1.08rem);
+      font-weight: 600;
+      color: #eaeaf5;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       4. ULTRA-DETAILED CONTENT GRIDS (Packed With Images & Movie Specs)
+       ===================================================================== */
+    .scene-content-grid {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 1vh 1vw;
+      margin: 0 auto;
+    }
+
+    /* Scene 1: Left Master Player + Right 6-Card (3x2) Movie Portal Grid */
+    .grid-welcome {
+      grid-template-columns: 1.15fr 1.35fr;
+    }
+
+    .welcome-right-6grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 0.9vh 0.9vw;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* Scene 2: 8-Card (4x2 on Laptop, 2x4 on Mobile) Mega Catalog Grid */
+    .grid-catalog-8 {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    /* Scene 3 & 4: 6-Card (3x2 on Laptop, 2x3 on Mobile) Detailed Spec Grid */
+    .grid-specs-6 {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    /* =====================================================================
+       5. CLEAN IMAGE + MULTI-ROW MOVIE TEXT BAR (Zero Text Over Images!)
+       ===================================================================== */
+    .crushed-paper-card {
+      position: relative;
+      background: #0d0d18;
+      border: 1.5px solid rgba(255, 255, 255, 0.26);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.85);
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      transform-origin: center center;
+    }
+
+    /* 100% Clean Image Box — No Text Inside */
+    .clean-img-box {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: #05050a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clean-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+
+    /* Multi-Row Rich Movie-Site Text Bar Below Each Image */
+    .card-text-bar {
+      width: 100%;
+      flex-shrink: 0;
+      background: #101020;
+      border-top: 2.5px solid var(--primary);
+      padding: 0.65vh 0.7vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .card-text-bar.cyan-bar { border-top-color: var(--accent); }
+    .card-text-bar.gold-bar { border-top-color: var(--gold); }
+    .card-text-bar.green-bar { border-top-color: var(--green); }
+
+    .bar-title {
+      width: 100%;
+      font-size: clamp(0.68rem, 1.05vw, 1.12rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      line-height: 1.12;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-sub {
+      width: 100%;
+      font-size: clamp(0.56rem, 0.82vw, 0.86rem);
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 3rd Row: Movie Site Badges (IMDb, Quality, Audio, Server, Ads) */
+    .bar-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 2px;
+      width: 100%;
+    }
+
+    .micro-chip {
+      font-size: clamp(0.5rem, 0.7vw, 0.74rem);
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .micro-chip.imdb {
+      background: rgba(255, 183, 3, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .micro-chip.hd {
+      background: rgba(0, 242, 254, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .micro-chip.dub {
+      background: rgba(229, 9, 20, 0.25);
+      border-color: var(--primary);
+      color: #ff9aa0;
+    }
+
+    .micro-chip.free {
+      background: rgba(0, 230, 118, 0.22);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Crushed Paper Crease Overlay */
+    .paper-crease-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.55) 0%, transparent 22%, rgba(0,0,0,0.75) 23%, transparent 48%, rgba(255,255,255,0.45) 49%, transparent 72%, rgba(0,0,0,0.7) 73%),
+        linear-gradient(45deg, rgba(0,0,0,0.65) 0%, transparent 28%, rgba(255,255,255,0.45) 29%, transparent 62%, rgba(0,0,0,0.65) 63%);
+    }
+
+    /* =====================================================================
+       6. SCENE 5 & 6: 1:1 SQUARE LOGOS + DETAILED STREAMING SPEC TEXT BAR
+       ===================================================================== */
+    .logo-center-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    #monster-shockwave {
+      position: absolute;
+      width: 38vmin;
+      height: 38vmin;
+      border-radius: 50%;
+      border: 6px solid var(--primary);
+      box-shadow: 0 0 60px var(--primary);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .square-logo-card {
+      width: clamp(190px, 42vmin, 400px);
+      height: clamp(190px, 42vmin, 400px);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      padding: 1.2vmin;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.75), rgba(0, 242, 254, 0.55));
+      border: 3px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 22px 75px rgba(229, 9, 20, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .square-logo-card.cyan-square {
+      background: #0a0a16;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 75px rgba(0, 242, 254, 0.8);
+    }
+
+    #flixora-main-logo-img,
+    #flixora-powered-by-img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      object-position: center center;
+      border-radius: 18px;
+      display: block;
+      margin: 0 auto;
+      background: #05050a;
+    }
+
+    .logo-separate-text-bar {
+      margin: 1.6vh auto 0 auto;
+      background: rgba(14, 14, 24, 0.96);
+      border: 2px solid var(--primary);
+      padding: 1.1vh 2.5vw;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.9);
+      text-align: center;
+      max-width: 94%;
+      flex-shrink: 0;
+    }
+
+    .logo-separate-text-bar.cyan-border {
+      border-color: var(--accent);
+    }
+
+    .logo-bar-heading {
+      font-size: clamp(1.15rem, 2.5vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .logo-bar-sub {
+      font-size: clamp(0.68rem, 1.1vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      margin-top: 3px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* Direct Blackout Exit Screen */
+    #direct-exit-screen {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       💻 LAPTOP / DESKTOP FULL-SCREEN ENHANCEMENTS (Big & Packed)
+       ===================================================================== */
+    @media (min-width: 900px) {
+      .scene-box {
+        width: 94vw;
+        height: 89vh;
+        gap: 1.2vh;
+      }
+      .card-text-bar {
+        padding: 0.85vh 0.9vw;
+        gap: 3px;
+      }
+    }
+
+    /* =====================================================================
+       📱 MOBILE PORTRAIT SAFE-FIT RULES (Zero Overflow & All Details Fit!)
+       ===================================================================== */
+    @media (max-width: 899px) {
+      #bg-running-wall {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+      }
+      .scene {
+        padding: 1.5vh 2.5vw;
+      }
+      .scene-box {
+        width: 95vw;
+        height: 93dvh;
+        gap: 0.7vh;
+      }
+      /* Scene 1 on Mobile: Top Master Player + Bottom 3x2 Subgrid */
+      .grid-welcome {
+        grid-template-columns: 1fr;
+        grid-template-rows: 0.95fr 1.25fr;
+        gap: 0.8vh;
+      }
+      .welcome-right-6grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 0.7vh 1.2vw;
+      }
+      /* Scene 2 on Mobile: 2 Columns x 4 Rows (All 8 Movie Genres Visible!) */
+      .grid-catalog-8 {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        gap: 0.7vh 1.4vw;
+      }
+      /* Scene 3 & 4 on Mobile: 2 Columns x 3 Rows (All 6 Feature Cards Visible!) */
+      .grid-specs-6 {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        gap: 0.7vh 1.4vw;
+      }
+      .card-text-bar {
+        padding: 3px 5px;
+        gap: 1px;
+      }
+      .bar-chips-row {
+        gap: 2px;
+      }
+      .micro-chip {
+        padding: 1px 4px;
+        font-size: 0.48rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 12-TILE CONTINUOUS MOVIE BACKGROUND WALL (Clean Image + Separate Text Bar) -->
+  <div id="bg-running-wall">
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">FLIXORA WATCH ME • 4K</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">HOLLYWOOD • HINDI DUB</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">ANIME 3D • SUBTITLES</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">SOUTH ACTION • 60FPS</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">POWERED BY FLIXORA</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">VIP WEB SERIES • FREE</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">HORROR • DOLBY ATMOS</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">BOLLYWOOD BLOCKBUSTER</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">SCI-FI • 4K HDR10+</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">K-DRAMA • HINDI AUDIO</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">35+ SMART SUBTITLES</div></div>
+    <div class="bg-tile"><img src="https://images.unsplash.com/photo-1535016120720-40c646be5580?auto=format&fit=crop&w=400&q=70" alt=""><div class="bg-tile-bar">100% FREE WITH ADS</div></div>
+  </div>
+
+  <!-- 2. 3D WEBGL CANVAS (Floating Images & 3D Symbols Opening Up/Low) -->
+  <canvas id="webgl-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <!-- =====================================================================
+       MAIN SAFE-VIEWPORT STAGE (Packed With Complete Movie Site Details)
+       ===================================================================== -->
+  <div id="stage">
+
+    <!-- ===================================================================
+         SCENE 1: WELCOME TO FLIXORA WATCH ME (7 Images + Full Portal Details)
+         =================================================================== -->
+    <div class="scene" id="scene-welcome">
+      <div class="scene-box">
+        <div class="scene-header">
+          <div class="top-meta-strip">
+            <span class="meta-pill">▶ LIVE MOVIE PORTAL</span>
+            <span class="meta-pill cyan">50,000+ MOVIES & SERIES</span>
+            <span class="meta-pill gold">★ 9.9 RATED</span>
+            <span class="meta-pill green">₹0 FREE WITH ADS</span>
+          </div>
+          <h1 class="super-title">WELCOME TO <span class="highlight-red">FLIXORA WATCH ME</span></h1>
+          <div class="subtitle-bar">Watch Blockbuster Movies, Web Series, South Hindi Dubbed, Anime & Live Action — Ultra HD 4K with Multi-Audio & Subtitles!</div>
+        </div>
+
+        <div class="scene-content-grid grid-welcome">
+          <!-- Left Master Streaming Player Card with Complete Movie Site Specs -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=900&q=80" alt="">
+            </div>
+            <div class="card-text-bar">
+              <div class="bar-title">▶ NOW PLAYING: CYBERVERSE CHRONICLES (2026)</div>
+              <div class="bar-sub">Audio: Hindi Dubbed • English • Tamil • Telugu | Subtitles: English • Hindi (35+ CC)</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ IMDb 9.8</span>
+                <span class="micro-chip hd">4K 2160p • 60FPS</span>
+                <span class="micro-chip dub">Dolby Atmos 5.1</span>
+                <span class="micro-chip">U/A 16+ • 2h 28m</span>
+                <span class="micro-chip free">Server 1: Fast CDN</span>
+                <span class="micro-chip free">Free With Ads</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 6-Card (3x2) Movie Site Sections -->
+          <div class="welcome-right-6grid">
+            <div class="crushed-paper-card">
+              <div class="paper-crease-overlay"></div>
+              <div class="clean-img-box">
+                <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=450&q=80" alt="">
+              </div>
+              <div class="card-text-bar cyan-bar">
+                <div class="bar-title">HOLLYWOOD 4K</div>
+                <div class="bar-sub">Hindi & Eng Dub</div>
+                <div class="bar-chips-row">
+                  <span class="micro-chip imdb">★ 9.5</span>
+                  <span class="micro-chip hd">4K HDR</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="crushed-paper-card">
+              <div class="paper-crease-overlay"></div>
+              <div class="clean-img-box">
+                <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=450&q=80" alt="">
+              </div>
+              <div class="card-text-bar">
+                <div class="bar-title">BOLLYWOOD HITS</div>
+                <div class="bar-sub">Latest Cinema</div>
+                <div class="bar-chips-row">
+                  <span class="micro-chip imdb">★ 9.4</span>
+                  <span class="micro-chip hd">1080p</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="crushed-paper-card">
+              <div class="paper-crease-overlay"></div>
+              <div class="clean-img-box">
+                <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=450&q=80" alt="">
+              </div>
+              <div class="card-text-bar gold-bar">
+                <div class="bar-title">SOUTH DUBBED</div>
+                <div class="bar-sub">Pan-India Action</div>
+                <div class="bar-chips-row">
+                  <span class="micro-chip dub">Hindi Dub</span>
+                  <span class="micro-chip hd">4K</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="crushed-paper-card">
+              <div class="paper-crease-overlay"></div>
+              <div class="clean-img-box">
+                <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=450&q=80" alt="">
+              </div>
+              <div class="card-text-bar cyan-bar">
+                <div class="bar-title">ANIME & 3D</div>
+                <div class="bar-sub">Jap / Hindi / Eng</div>
+                <div class="bar-chips-row">
+                  <span class="micro-chip imdb">★ 9.7</span>
+                  <span class="micro-chip hd">60FPS</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="crushed-paper-card">
+              <div class="paper-crease-overlay"></div>
+              <div class="clean-img-box">
+                <img src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=450&q=80" alt="">
+              </div>
+              <div class="card-text-bar green-bar">
+                <div class="bar-title">WEB SERIES</div>
+                <div class="bar-sub">All Seasons Free</div>
+                <div class="bar-chips-row">
+                  <span class="micro-chip free">All Eps</span>
+                  <span class="micro-chip hd">UHD</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="crushed-paper-card">
+              <div class="paper-crease-overlay"></div>
+              <div class="clean-img-box">
+                <img src="https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=450&q=80" alt="">
+              </div>
+              <div class="card-text-bar gold-bar">
+                <div class="bar-title">K-DRAMA DUB</div>
+                <div class="bar-sub">Hindi & Eng CC</div>
+                <div class="bar-chips-row">
+                  <span class="micro-chip dub">Dual Audio</span>
+                  <span class="micro-chip free">Free</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SCENE 2: MEGA 8-GENRE MOVIE CATALOG (8 Distinct Images + Full Specs)
+         =================================================================== -->
+    <div class="scene" id="scene-catalog">
+      <div class="scene-box">
+        <div class="scene-header">
+          <div class="top-meta-strip">
+            <span class="meta-pill">🎬 ALL MOVIE CATEGORIES</span>
+            <span class="meta-pill cyan">DAILY NEW RELEASES</span>
+            <span class="meta-pill gold">TRENDING TOP 10</span>
+            <span class="meta-pill green">INSTANT 1-CLICK PLAY</span>
+          </div>
+          <h1 class="super-title">WATCH <span class="highlight-cyan">ANY TYPE OF MOVIES</span></h1>
+          <div class="subtitle-bar">Explore every genre on Flixora Watch Me — complete with IMDb ratings, dual audio tracks, synced subtitles & instant streaming!</div>
+        </div>
+
+        <div class="scene-content-grid grid-catalog-8">
+          <!-- Card 1 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar">
+              <div class="bar-title">ACTION & SCI-FI</div>
+              <div class="bar-sub">12,400+ Movies • Dual Audio</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ 9.6</span>
+                <span class="micro-chip hd">4K UHD</span>
+                <span class="micro-chip dub">Hindi Dub</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar cyan-bar">
+              <div class="bar-title">HOLLYWOOD BLOCKBUSTERS</div>
+              <div class="bar-sub">9,800+ Movies • Multi-Subtitles</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ 9.5</span>
+                <span class="micro-chip hd">HDR10+</span>
+                <span class="micro-chip dub">Hin / Eng</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar gold-bar">
+              <div class="bar-title">BOLLYWOOD PREMIERES</div>
+              <div class="bar-sub">8,500+ Movies • Theatre Print HD</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ 9.3</span>
+                <span class="micro-chip hd">1080p 60FPS</span>
+                <span class="micro-chip free">Free</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar green-bar">
+              <div class="bar-title">SOUTH HINDI DUBBED</div>
+              <div class="bar-sub">7,200+ Movies • Official Hindi Dub</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ 9.7</span>
+                <span class="micro-chip dub">Hin / Tam / Tel</span>
+                <span class="micro-chip hd">4K</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar cyan-bar">
+              <div class="bar-title">ANIME & 3D UNIVERSE</div>
+              <div class="bar-sub">5,600+ Series • Uncut Episodes</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ 9.8</span>
+                <span class="micro-chip dub">Hindi / Jap</span>
+                <span class="micro-chip hd">CC Sub</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar">
+              <div class="bar-title">ORIGINAL WEB SERIES</div>
+              <div class="bar-sub">4,900+ Shows • All Seasons</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ 9.4</span>
+                <span class="micro-chip free">No VIP Lock</span>
+                <span class="micro-chip hd">4K</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 7 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar gold-bar">
+              <div class="bar-title">HORROR & SUPERNATURAL</div>
+              <div class="bar-sub">3,800+ Movies • 3D Surround Audio</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ 9.1</span>
+                <span class="micro-chip hd">Dolby 5.1</span>
+                <span class="micro-chip dub">Dual Dub</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 8 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar green-bar">
+              <div class="bar-title">CRIME, THRILLER & K-DRAMA</div>
+              <div class="bar-sub">6,100+ Titles • Multi-Language</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">★ 9.5</span>
+                <span class="micro-chip dub">Hindi / Kor</span>
+                <span class="micro-chip free">Free</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SCENE 3: 6-CARD PLAYER, DUBBED AUDIO, SUBTITLES & SERVER SPECS
+         =================================================================== -->
+    <div class="scene" id="scene-quality">
+      <div class="scene-box">
+        <div class="scene-header">
+          <div class="top-meta-strip">
+            <span class="meta-pill">💎 4K HDR10+ ENGINE</span>
+            <span class="meta-pill cyan">🎙️ 15+ DUBBED LANGUAGES</span>
+            <span class="meta-pill gold">💬 35+ SUBTITLES (CC)</span>
+            <span class="meta-pill green">⚡ MULTI-SERVER CDN</span>
+          </div>
+          <h1 class="super-title">ULTRA HD • <span class="highlight-red">ALL DUBBED</span> • SUBTITLES</h1>
+          <div class="subtitle-bar">Advanced movie player with resolution switcher, instant dubbed language selector, synced subtitles & high-speed servers.</div>
+        </div>
+
+        <div class="scene-content-grid grid-specs-6">
+          <!-- Spec 1 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar">
+              <div class="bar-title">💎 ULTRA QUALITY 4K & HD</div>
+              <div class="bar-sub">Manual & Auto Resolution Switcher</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip hd">4K 2160p</span>
+                <span class="micro-chip hd">1080p 60FPS</span>
+                <span class="micro-chip">720p / 480p</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spec 2 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar cyan-bar">
+              <div class="bar-title">🎙️ ALL DUBBED AUDIO TRACKS</div>
+              <div class="bar-sub">1-Click Live Language Switch</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip dub">Hindi Dub</span>
+                <span class="micro-chip dub">English</span>
+                <span class="micro-chip">Tam / Tel / Jap</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spec 3 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar gold-bar">
+              <div class="bar-title">💬 SMART SUBTITLES (CC)</div>
+              <div class="bar-sub">35+ Synced Global Captions</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">Eng / Hin CC</span>
+                <span class="micro-chip">Custom Font</span>
+                <span class="micro-chip">Auto-Sync</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spec 4 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar green-bar">
+              <div class="bar-title">⚡ MULTI-SERVER FAST CDN</div>
+              <div class="bar-sub">Zero Buffering Backup Links</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip free">Server 1: 4K</span>
+                <span class="micro-chip hd">Server 2: Turbo</span>
+                <span class="micro-chip">Data Saver</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spec 5 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar cyan-bar">
+              <div class="bar-title">📱 MOBILE, LAPTOP & TV</div>
+              <div class="bar-sub">Stream Anywhere With Smart Controls</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip hd">Picture-In-Picture</span>
+                <span class="micro-chip">Speed 0.5x-2x</span>
+                <span class="micro-chip free">Cast TV</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spec 6 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar">
+              <div class="bar-title">⭐ WATCHLIST & RESUME</div>
+              <div class="bar-sub">Auto-Save Progress & Genre Filter</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">IMDb Filter</span>
+                <span class="micro-chip dub">Auto Next Ep</span>
+                <span class="micro-chip free"> Bookmark</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SCENE 4: 6-CARD "100% FREE WATCH WITH ADS" COMPLETE BREAKDOWN
+         =================================================================== -->
+    <div class="scene" id="scene-free">
+      <div class="scene-box">
+        <div class="scene-header">
+          <div class="top-meta-strip">
+            <span class="meta-pill green">₹0 / $0 FOREVER</span>
+            <span class="meta-pill gold">📺 ADS HOGA • 100% FREE</span>
+            <span class="meta-pill cyan">NO LOGIN / NO CARD</span>
+            <span class="meta-pill">UNLIMITED MOVIES</span>
+          </div>
+          <h1 class="super-title">WATCH <span class="highlight-gold">FREELY WITH ADS</span></h1>
+          <div class="subtitle-bar">Flixora Watch Me is 100% Free forever — no monthly subscription, no credit card, supported by short smart ads!</div>
+        </div>
+
+        <div class="scene-content-grid grid-specs-6">
+          <!-- Free 1 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar green-bar">
+              <div class="bar-title">₹0 / $0 LIFETIME FREE</div>
+              <div class="bar-sub">Never Pay Any Subscription Fee</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip free">₹0 Monthly</span>
+                <span class="micro-chip hd">All 4K Unlocked</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free 2 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1535016120720-40c646be5580?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar gold-bar">
+              <div class="bar-title">📺 ADS HOGA • SMART ADS</div>
+              <div class="bar-sub">Short Light Ads Keep Everything Free</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">Short Ads</span>
+                <span class="micro-chip free">100% Free Model</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free 3 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar cyan-bar">
+              <div class="bar-title">⚡ NO CARD / NO BANK</div>
+              <div class="bar-sub">Zero Payment Walls or VIP Locks</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip hd">No Credit Card</span>
+                <span class="micro-chip free">Direct Play</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free 4 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar">
+              <div class="bar-title">🔓 ALL SEASONS UNLOCKED</div>
+              <div class="bar-sub">Watch Full Web Series & New Releases</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip dub">All Episodes</span>
+                <span class="micro-chip free">No Trial Limit</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free 5 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar cyan-bar">
+              <div class="bar-title">🚀 INSTANT GUEST STREAM</div>
+              <div class="bar-sub">Open Website & Press Play Immediately</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip hd">1-Click Stream</span>
+                <span class="micro-chip free">Fast Loading</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free 6 -->
+          <div class="crushed-paper-card">
+            <div class="paper-crease-overlay"></div>
+            <div class="clean-img-box">
+              <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=500&q=80" alt="">
+            </div>
+            <div class="card-text-bar gold-bar">
+              <div class="bar-title">🌍 24/7 DAILY UPDATES</div>
+              <div class="bar-sub">New Dubbed Movies Added Every Day</div>
+              <div class="bar-chips-row">
+                <span class="micro-chip imdb">Daily Uploads</span>
+                <span class="micro-chip dub">All Languages</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SCENE 5: FIRST MAIN LOGO (1:1 SQUARE) — MONSTER DROP UP -> DOWN -> SETTLE
+         =================================================================== -->
+    <div class="scene" id="scene-main-logo">
+      <div class="scene-box">
+        <div class="logo-center-wrap">
+          <div id="monster-shockwave"></div>
+          <!-- 1:1 SQUARE MONSTER DROP LOGO -->
+          <div class="square-logo-card" id="monster-logo-box">
+            <img id="flixora-main-logo-img"
+                 src="https://i.ibb.co/8DW8gwrD/72d018c7c0e6909c13158fe402b62a9f2c2ddb8ae70b8a4fb0e2844e1ba4671c.png"
+                 alt="Flixora Watch Me Logo" />
+          </div>
+          <!-- Dedicated Centered Text Bar Below Square Logo -->
+          <div class="logo-separate-text-bar" id="monster-logo-textbar">
+            <div class="logo-bar-heading">FLIXORA <span class="highlight-red">WATCH ME</span></div>
+            <div class="logo-bar-sub">4K ULTRA HD • ALL DUBBED LANGUAGES • SUBTITLES • FREE WITH ADS</div>
+            <div class="bar-chips-row" style="margin-top:6px;">
+              <span class="micro-chip imdb">★ 50,000+ Movies</span>
+              <span class="micro-chip hd">4K 60FPS</span>
+              <span class="micro-chip dub">15+ Dubbed Audio</span>
+              <span class="micro-chip free">₹0 Free With Ads</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SCENE 6: POWERED BY FLIXORA (1:1 SQUARE) — CRUSHED PAPER UNFOLDING
+         =================================================================== -->
+    <div class="scene" id="scene-powered-by">
+      <div class="scene-box">
+        <div class="logo-center-wrap">
+          <!-- 1:1 SQUARE CRUSHED PAPER UNFOLDING LOGO -->
+          <div class="square-logo-card cyan-square" id="powered-paper-box">
+            <div class="paper-crease-overlay" id="powered-paper-creases"></div>
+            <img id="flixora-powered-by-img"
+                 src="https://i.ibb.co/8DW8gwrD/72d018c7c0e6909c13158fe402b62a9f2c2ddb8ae70b8a4fb0e2844e1ba4671c.png"
+                 alt="Powered By Flixora Logo" />
+          </div>
+          <!-- Dedicated Centered Text Bar Below Square Logo -->
+          <div class="logo-separate-text-bar cyan-border" id="powered-logo-textbar">
+            <div class="logo-bar-heading">POWERED BY <span class="highlight-cyan">FLIXORA</span></div>
+            <div class="logo-bar-sub">OFFICIAL 3D MULTI-SERVER STREAMING ARCHITECTURE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SCENE 7: SIMPLE COMING SOON & DIRECT AUTO-EXIT
+         =================================================================== -->
+    <div class="scene" id="scene-coming-soon">
+      <div class="scene-box">
+        <h1 class="super-title" style="letter-spacing: clamp(6px, 2vw, 15px); font-weight: 900;">
+          COMING SOON
+        </h1>
+        <div class="logo-separate-text-bar" style="margin-top: 14px;">
+          <div class="logo-bar-heading">FLIXORA WATCH ME</div>
+          <div class="logo-bar-sub">POWERED BY FLIXORA • FREE 4K STREAMING WITH ADS</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DIRECT AUTO-EXIT BLACKOUT -->
+  <div id="direct-exit-screen"></div>
+
+  <script>
+    /********************************************************************
+     * 🎯 ID-BASED SQUARE LOGOS CONFIGURATION
+     ********************************************************************/
+    const FLIXORA_LOGO_CONFIG = {
+      mainLogoId: "flixora-main-logo-img",
+      poweredByLogoId: "flixora-powered-by-img",
+      mainLogoUrl: "https://i.ibb.co/8DW8gwrD/72d018c7c0e6909c13158fe402b62a9f2c2ddb8ae70b8a4fb0e2844e1ba4671c.png",
+      poweredByUrl: "https://i.ibb.co/8DW8gwrD/72d018c7c0e6909c13158fe402b62a9f2c2ddb8ae70b8a4fb0e2844e1ba4671c.png"
+    };
+
+    document.getElementById(FLIXORA_LOGO_CONFIG.mainLogoId).src = FLIXORA_LOGO_CONFIG.mainLogoUrl;
+    document.getElementById(FLIXORA_LOGO_CONFIG.poweredByLogoId).src = FLIXORA_LOGO_CONFIG.poweredByUrl;
+
+    /********************************************************************
+     * ⚡ ZERO-LAG 60FPS THREE.JS BACKGROUND (Centered & Always Visible)
+     ********************************************************************/
+    const canvas = document.getElementById("webgl-canvas");
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030307, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.5, 250);
+
+    function syncCamera() {
+      const isMobile = window.innerWidth < 768;
+      camera.fov = isMobile ? 74 : 60;
+      camera.position.set(0, 0, isMobile ? 35 : 28);
+      camera.lookAt(0, 0, 0);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    syncCamera();
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: window.innerWidth > 768,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+    const texLoader = new THREE.TextureLoader();
+    texLoader.setCrossOrigin("anonymous");
+
+    const bgUrls = [
+      FLIXORA_LOGO_CONFIG.mainLogoUrl,
+      "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=350&q=70",
+      "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=350&q=70",
+      "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=350&q=70",
+      "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=350&q=70",
+      "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=350&q=70",
+      "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=350&q=70",
+      "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=350&q=70"
+    ];
+
+    const sharedMats = bgUrls.map((url) =>
+      new THREE.MeshBasicMaterial({
+        map: texLoader.load(url),
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.52
+      })
+    );
+
+    const floatingPlanes = [];
+    const planeGeom = new THREE.PlaneGeometry(6.8, 4.4);
+    const planeCount = window.innerWidth < 768 ? 14 : 22;
+
+    for (let i = 0; i < planeCount; i++) {
+      const mesh = new THREE.Mesh(planeGeom, sharedMats[i % sharedMats.length]);
+      place3DObject(mesh, i, planeCount);
+      scene.add(mesh);
+      floatingPlanes.push(mesh);
+    }
+
+    const symbolMeshes = [];
+    const symGeoms = [
+      new THREE.ConeGeometry(1.5, 2.6, 3),
+      new THREE.OctahedronGeometry(1.5, 0),
+      new THREE.TorusGeometry(1.3, 0.32, 8, 20)
+    ];
+    const symMats = [
+      new THREE.MeshBasicMaterial({ color: 0xe50914, wireframe: true }),
+      new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true }),
+      new THREE.MeshBasicMaterial({ color: 0xffb703, wireframe: true })
+    ];
+
+    const symCount = window.innerWidth < 768 ? 14 : 22;
+    for (let i = 0; i < symCount; i++) {
+      const mesh = new THREE.Mesh(symGeoms[i % symGeoms.length], symMats[i % symMats.length]);
+      place3DObject(mesh, i, symCount);
+      mesh.userData.phase = Math.random() * Math.PI * 2;
+      scene.add(mesh);
+      symbolMeshes.push(mesh);
+    }
+
+    function place3DObject(mesh, index, total, recycleFar = false) {
+      const isMobile = window.innerWidth < 768;
+      const angle = (index / total) * Math.PI * 2 + Math.random() * 0.5;
+      const radius = (isMobile ? 6.5 : 10) + Math.random() * (isMobile ? 13 : 22);
+      mesh.position.x = Math.cos(angle) * radius;
+      mesh.position.y = Math.sin(angle) * radius;
+      mesh.position.z = recycleFar ? -85 : -85 + (index / total) * 105;
+      mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+      mesh.userData.speedZ = 0.22 + Math.random() * 0.22;
+      mesh.userData.rotSpeed = (Math.random() - 0.5) * 0.022;
+    }
+
+    let clock = new THREE.Clock();
+    let warpSpeed = 1;
+
+    function renderLoop() {
+      requestAnimationFrame(renderLoop);
+      const t = clock.getElapsedTime();
+
+      for (let i = 0; i < floatingPlanes.length; i++) {
+        const p = floatingPlanes[i];
+        p.position.z += p.userData.speedZ * warpSpeed;
+        p.rotation.y += p.userData.rotSpeed;
+        p.position.y += Math.sin(t * 1.5 + i) * 0.02;
+        if (p.position.z > 24) place3DObject(p, i, floatingPlanes.length, true);
+      }
+
+      for (let i = 0; i < symbolMeshes.length; i++) {
+        const s = symbolMeshes[i];
+        s.position.z += s.userData.speedZ * 1.25 * warpSpeed;
+        s.rotation.x += s.userData.rotSpeed * 2;
+        s.rotation.y += s.userData.rotSpeed * 2;
+        const scale = 0.45 + Math.abs(Math.sin(t * 2.2 + s.userData.phase)) * 0.95;
+        s.scale.set(scale, scale, scale);
+        s.position.y += Math.cos(t * 2.0 + s.userData.phase) * 0.045;
+        if (s.position.z > 24) place3DObject(s, i, symbolMeshes.length, true);
+      }
+
+      renderer.render(scene, camera);
+    }
+    renderLoop();
+
+    window.addEventListener("resize", () => {
+      syncCamera();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /********************************************************************
+     * 📜 CRUSHED / TRAMPLED PAPER UNFOLDING ANIMATION
+     ********************************************************************/
+    function unfoldCrushedPaperCards(timeline, cards, offset = "-=0.55") {
+      const creases = [];
+      cards.forEach(c => {
+        const cr = c.querySelector(".paper-crease-overlay");
+        if (cr) creases.push(cr);
+      });
+
+      timeline.fromTo(cards,
+        {
+          opacity: 0,
+          scale: 0.22,
+          rotation: -12,
+          clipPath: "polygon(30% 20%, 72% 14%, 86% 46%, 70% 84%, 24% 80%, 12% 48%)"
+        },
+        {
+          opacity: 1,
+          scale: 0.8,
+          rotation: 5,
+          clipPath: "polygon(8% 6%, 92% 4%, 96% 52%, 91% 94%, 7% 92%, 3% 48%)",
+          stagger: 0.05,
+          duration: 0.38,
+          ease: "power2.out"
+        },
+        offset
+      )
+      .to(cards, {
+        scale: 1,
+        rotation: 0,
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%)",
+        stagger: 0.05,
+        duration: 0.45,
+        ease: "back.out(1.3)"
+      }, "-=0.2");
+
+      if (creases.length) {
+        timeline.fromTo(creases,
+          { opacity: 0.95 },
+          { opacity: 0, duration: 0.75, stagger: 0.05, ease: "power2.out" },
+          "-=0.7"
+        );
+      }
+    }
+
+    /********************************************************************
+     * 🎬 MASTER GSAP TIMELINE (Fits 100% Inside Viewport — Zero Clipping!)
+     ********************************************************************/
+    const stageEl = document.getElementById("stage");
+    const tl = gsap.timeline();
+
+    function playScene(sceneId, holdDuration, innerAnim) {
+      const sceneEl = document.querySelector(sceneId);
+      const boxEl = sceneEl.querySelector(".scene-box");
+
+      tl.set(sceneEl, { visibility: "visible", opacity: 1 })
+        .fromTo(boxEl,
+          { opacity: 0, scale: 0.88 },
+          { opacity: 1, scale: 1, duration: 0.75, ease: "power3.out" }
+        );
+
+      if (innerAnim) innerAnim(tl, sceneEl);
+
+      tl.to(boxEl, { scale: 1, duration: holdDuration, ease: "none" })
+        .to(boxEl, {
+          opacity: 0,
+          scale: 0.94,
+          duration: 0.55,
+          ease: "power2.in",
+          onComplete: () => gsap.set(sceneEl, { visibility: "hidden", opacity: 0 })
+        });
+    }
+
+    // SCENE 1: Welcome to Flixora Watch Me (7 Images + Portal Specs)
+    playScene("#scene-welcome", 3.4, (timeline, el) => {
+      unfoldCrushedPaperCards(timeline, el.querySelectorAll(".crushed-paper-card"));
+    });
+
+    // SCENE 2: Watch Any Type of Movies (8 Genre Cards)
+    playScene("#scene-catalog", 3.6, (timeline, el) => {
+      unfoldCrushedPaperCards(timeline, el.querySelectorAll(".crushed-paper-card"));
+    });
+
+    // SCENE 3: Ultra HD, All Dubbed Languages, Subtitles & Servers (6 Spec Cards)
+    playScene("#scene-quality", 3.6, (timeline, el) => {
+      unfoldCrushedPaperCards(timeline, el.querySelectorAll(".crushed-paper-card"));
+    });
+
+    // SCENE 4: Freely Watch With Ads (6 Free Breakdown Cards)
+    playScene("#scene-free", 3.4, (timeline, el) => {
+      unfoldCrushedPaperCards(timeline, el.querySelectorAll(".crushed-paper-card"));
+    });
+
+    // =========================================================================
+    // SCENE 5: FIRST MAIN LOGO (1:1 SQUARE) — MONSTER DROP UP -> DOWN -> UP -> DOWN -> SETTLE
+    // =========================================================================
+    const monsterScene = document.getElementById("scene-main-logo");
+    const monsterBox = document.getElementById("monster-logo-box");
+    const shockwave = document.getElementById("monster-shockwave");
+    const monsterTextbar = document.getElementById("monster-logo-textbar");
+
+    tl.call(() => { warpSpeed = 2.6; })
+      .set(monsterScene, { visibility: "visible", opacity: 1 })
+      .set(monsterTextbar, { opacity: 0, y: 18 })
+      .set(monsterBox, { x: 0, y: -750, scaleX: 0.72, scaleY: 1.42, rotation: -5 })
+      // 1. Fall down VERY FAST like a heavy monster to Dead Center (x:0, y:0)
+      .to(monsterBox, {
+        x: 0,
+        y: 0,
+        scaleX: 1.34,
+        scaleY: 0.66,
+        rotation: 4,
+        duration: 0.26,
+        ease: "power4.in"
+      })
+      .fromTo(shockwave,
+        { opacity: 1, scale: 0.25 },
+        { opacity: 0, scale: 2.8, duration: 0.65, ease: "power2.out" },
+        "<"
+      )
+      .fromTo(stageEl,
+        { y: 12 },
+        { y: 0, duration: 0.35, ease: "elastic.out(2, 0.2)" },
+        "<"
+      )
+      // 2. Bounce UP high, then DOWN fast
+      .to(monsterBox, { y: -200, scaleX: 0.86, scaleY: 1.18, rotation: -3, duration: 0.30, ease: "power2.out" })
+      .to(monsterBox, { y: 0, scaleX: 1.22, scaleY: 0.78, rotation: 2.5, duration: 0.23, ease: "power3.in" })
+      // 3. Bounce UP medium, then DOWN
+      .to(monsterBox, { y: -110, scaleX: 0.92, scaleY: 1.1, rotation: -1.8, duration: 0.24, ease: "power2.out" })
+      .to(monsterBox, { y: 0, scaleX: 1.12, scaleY: 0.88, rotation: 1.2, duration: 0.19, ease: "power3.in" })
+      // 4. Bounce UP low, then DOWN
+      .to(monsterBox, { y: -48, scaleX: 0.96, scaleY: 1.05, rotation: -0.8, duration: 0.17, ease: "power2.out" })
+      .to(monsterBox, { y: 0, scaleX: 1.06, scaleY: 0.94, rotation: 0.4, duration: 0.14, ease: "power3.in" })
+      // 5. Final mini hop UP -> DOWN and slowly settle into a perfect centered 1:1 square
+      .to(monsterBox, { y: -16, scaleX: 0.99, scaleY: 1.02, rotation: 0, duration: 0.12, ease: "power2.out" })
+      .to(monsterBox, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 0.24, ease: "elastic.out(1.2, 0.4)" })
+      .to(monsterTextbar, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.5)" }, "-=0.15")
+      .to(monsterScene, { duration: 2.0 })
+      .to(monsterScene, {
+        opacity: 0,
+        duration: 0.6,
+        ease: "power2.in",
+        onComplete: () => {
+          gsap.set(monsterScene, { visibility: "hidden" });
+          warpSpeed = 1.15;
+        }
+      });
+
+    // =========================================================================
+    // SCENE 6: POWERED BY FLIXORA (1:1 SQUARE) — CRUSHED PAPER UNFOLDING IN CENTER
+    // =========================================================================
+    const poweredScene = document.getElementById("scene-powered-by");
+    const poweredBox = document.getElementById("powered-paper-box");
+    const poweredCreases = document.getElementById("powered-paper-creases");
+    const poweredTextbar = document.getElementById("powered-logo-textbar");
+
+    tl.set(poweredScene, { visibility: "visible", opacity: 1 })
+      .set(poweredCreases, { opacity: 1 })
+      .set(poweredTextbar, { opacity: 0, y: 16 })
+      .fromTo(poweredBox,
+        {
+          opacity: 0,
+          scale: 0.18,
+          rotation: -28,
+          clipPath: "polygon(34% 24%, 66% 16%, 84% 48%, 68% 82%, 26% 76%, 16% 46%)"
+        },
+        {
+          opacity: 1,
+          scale: 0.55,
+          rotation: 16,
+          clipPath: "polygon(20% 14%, 82% 10%, 90% 50%, 80% 86%, 18% 84%, 10% 48%)",
+          duration: 0.48,
+          ease: "power2.out"
+        }
+      )
+      .to(poweredBox, {
+        scale: 0.85,
+        rotation: -8,
+        clipPath: "polygon(6% 5%, 94% 4%, 97% 52%, 93% 94%, 6% 93%, 3% 49%)",
+        duration: 0.48,
+        ease: "power2.inOut"
+      })
+      .to(poweredBox, {
+        scale: 1,
+        rotation: 0,
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%)",
+        duration: 0.55,
+        ease: "back.out(1.5)"
+      })
+      .to(poweredCreases, { opacity: 0, duration: 0.85, ease: "power2.out" }, "-=0.65")
+      .to(poweredTextbar, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, "-=0.35")
+      .to(poweredScene, { duration: 2.0 })
+      .to(poweredScene, {
+        opacity: 0,
+        duration: 0.6,
+        ease: "power2.in",
+        onComplete: () => gsap.set(poweredScene, { visibility: "hidden" })
+      });
+
+    // =========================================================================
+    // SCENE 7: SIMPLE COMING SOON & DIRECT AUTOMATIC EXIT
+    // =========================================================================
+    const comingSoonScene = document.getElementById("scene-coming-soon");
+
+    tl.call(() => { warpSpeed = 0.3; })
+      .set(comingSoonScene, { visibility: "visible", opacity: 1 })
+      .fromTo(comingSoonScene.querySelector(".scene-box"),
+        { opacity: 0, scale: 0.9 },
+        { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out" }
+      )
+      .to(comingSoonScene, { duration: 2.0 })
+      .to(comingSoonScene, { opacity: 0, duration: 0.8, ease: "power2.inOut" })
+      .to("#direct-exit-screen", {
+        opacity: 1,
+        duration: 0.6,
+        onComplete: () => {
+          try { window.close(); } catch (e) {}
+          try { window.location.replace("about:blank"); } catch (e) {}
+        }
+      });
+  </script>
+</body>
+</html>

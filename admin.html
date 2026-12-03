@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Flixora — Material 3 Admin Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Roboto', 'system-ui', 'sans-serif'] },
+      colors: {
+        aiCyan: '#a8c7fa',
+        aiBlue: '#7cacf8',
+        m3Surface: '#111318',
+        m3Container: '#1d2026',
+        m3ContainerHigh: '#282a30',
+        m3Primary: '#a8c7fa',
+        m3OnPrimary: '#062e6f',
+        m3Tonal: '#004a77',
+        m3OnTonal: '#c2e7ff'
+      }
+    }
+  }
+};
+</script>
+<style>
+  body { background: #0b0d12; color: #e3e2e6; min-height: 100vh; font-family: 'Roboto', system-ui, sans-serif; }
+  .m3-card {
+    background: #1d2026;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+  }
+  .liquid-glass {
+    background: #1d2026;
+    border: 1px solid rgba(255,255,255,0.09);
+  }
+  .liquid-pill, .m3-nav-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .m3-nav-btn:hover, .liquid-pill:hover { background: rgba(168,199,250,0.12); border-color: rgba(168,199,250,0.4); }
+  .m3-nav-btn.active, .liquid-pill.active {
+    background: #004a77;
+    border-color: #a8c7fa;
+    color: #c2e7ff;
+  }
+  .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(168,199,250,0.4); border-radius: 10px; }
+</style>
+</head>
+<body class="p-3 sm:p-6">
+
+<header class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 mb-5 px-2">
+  <div class="flex items-center gap-3">
+    <div class="w-9 h-9 rounded-2xl bg-[#004a77] text-[#c2e7ff] flex items-center justify-center font-black text-base">F</div>
+    <div>
+      <h1 class="text-lg sm:text-xl font-bold text-[#e3e2e6] tracking-tight">Flixora Admin Console</h1>
+      <p class="text-[11px] text-[#c4c6d0]">Material 3 Workspace • Server-Verified</p>
+    </div>
+  </div>
+  <a href="Index.html" class="m3-nav-btn px-4 py-2 rounded-full text-xs font-medium text-[#e3e2e6]">← Back to Flixora</a>
+</header>
+
+<!-- 3D Animated Login View (Max & Mia) -->
+<main id="adminLoginView" class="max-w-lg mx-auto mt-4">
+  <div class="m3-card overflow-hidden shadow-2xl">
+    <div class="bg-gradient-to-b from-[#004a77]/40 via-[#111318] to-[#1d2026] pt-4 px-4">
+      <div id="login3dCanvasHost" class="w-full h-[220px] sm:h-[250px] rounded-2xl overflow-hidden flex items-center justify-center text-xs text-zinc-400"></div>
+      <p id="login3dCaption" class="text-center text-[11px] font-medium text-[#a8c7fa] py-2">Max &amp; Mia are ready!</p>
+    </div>
+    <form id="loginFormCard" onsubmit="FlixoraAdmin.handleLoginSubmit(event)" class="p-6 space-y-4">
+      <div>
+        <h2 class="text-xl font-bold text-white">Sign in to Admin Console</h2>
+        <p class="text-xs text-[#c4c6d0]">Server-verified authentication via Supabase Auth.</p>
+      </div>
+      <div id="loginErrorBox" class="hidden rounded-2xl bg-red-500/15 border border-red-400/40 px-3.5 py-2.5 text-xs text-red-200"></div>
+      <div class="space-y-3">
+        <div>
+          <label for="loginEmailInput" class="block text-[11px] font-medium uppercase text-[#c4c6d0] mb-1">Admin Email</label>
+          <input id="loginEmailInput" type="email" required autocomplete="username" oninput="FlixoraLogin3D.onUsernameInput()" onfocus="FlixoraLogin3D.onUsernameInput()" placeholder="admin@example.com" class="w-full bg-[#111318] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white focus:border-[#a8c7fa] focus:outline-none">
+        </div>
+        <div>
+          <label for="loginPasswordInput" class="block text-[11px] font-medium uppercase text-[#c4c6d0] mb-1">Password</label>
+          <input id="loginPasswordInput" type="password" required autocomplete="current-password" onfocus="FlixoraLogin3D.onPasswordFocus()" oninput="FlixoraLogin3D.onPasswordFocus()" onblur="FlixoraLogin3D.onPasswordBlur()" placeholder="••••••••" class="w-full bg-[#111318] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white focus:border-[#a8c7fa] focus:outline-none">
+        </div>
+      </div>
+      <button id="loginSubmitBtn" type="submit" class="w-full bg-[#a8c7fa] hover:bg-[#c2e7ff] text-[#062e6f] font-bold py-2.5 rounded-full text-sm cursor-pointer transition">Sign In</button>
+      <p class="text-[10px] text-zinc-500 text-center">3D Characters: "Character Animations" by <a href="https://vinish.dev/free-3d-models/character-animations/" target="_blank" rel="noopener noreferrer" class="underline hover:text-zinc-300">vinish.dev</a> (CC BY 4.0)</p>
+    </form>
+  </div>
+</main>
+
+<!-- Material 3 Authenticated Admin Dashboard View -->
+<section id="adminDashboardView" class="hidden max-w-7xl mx-auto">
+  <div class="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4">
+    <!-- M3 Navigation Rail / Drawer -->
+    <aside class="m3-card p-3 h-fit">
+      <p class="text-[10px] font-bold uppercase tracking-widest text-[#c4c6d0] px-3 py-2">Navigation</p>
+      <nav id="adminTabNav" class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+        <button type="button" data-admintab="analytics" onclick="FlixoraAdmin.switchTab('analytics')" class="m3-nav-btn active px-4 py-2.5 rounded-full text-xs font-medium text-left whitespace-nowrap flex items-center gap-2.5 cursor-pointer">
+          <span>📊</span><span>Analytics &amp; Traffic</span>
+        </button>
+        <button type="button" data-admintab="hero_audio" onclick="FlixoraAdmin.switchTab('hero_audio')" class="m3-nav-btn px-4 py-2.5 rounded-full text-xs font-medium text-left whitespace-nowrap flex items-center gap-2.5 cursor-pointer">
+          <span>🔊</span><span>Hero Audio Dubs</span>
+        </button>
+        <button type="button" data-admintab="monetization" onclick="FlixoraAdmin.switchTab('monetization')" class="m3-nav-btn px-4 py-2.5 rounded-full text-xs font-medium text-left whitespace-nowrap flex items-center gap-2.5 cursor-pointer">
+          <span>💰</span><span>Monetization → Ads</span>
+        </button>
+        <button type="button" data-admintab="restricted" onclick="FlixoraAdmin.switchTab('restricted')" class="m3-nav-btn px-4 py-2.5 rounded-full text-xs font-medium text-left whitespace-nowrap flex items-center gap-2.5 cursor-pointer">
+          <span>🎬</span><span>18+ Studio &amp; Uploads</span>
+        </button>
+        <button type="button" data-admintab="audit" onclick="FlixoraAdmin.switchTab('audit')" class="m3-nav-btn px-4 py-2.5 rounded-full text-xs font-medium text-left whitespace-nowrap flex items-center gap-2.5 cursor-pointer">
+          <span>🛡️</span><span>Audit Logs</span>
+        </button>
+      </nav>
+      <div class="mt-4 pt-3 border-t border-white/10 hidden lg:block px-2">
+        <button type="button" onclick="FlixoraAdmin.signOutAdmin()" class="w-full py-2 rounded-full text-xs font-medium text-red-300 bg-red-500/10 hover:bg-red-500/20 cursor-pointer">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- M3 Main Content Surface -->
+    <div class="m3-card p-5 sm:p-6 min-h-[70vh]">
+      <div id="adminPanelBody" class="space-y-5"></div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[140] bg-[#282a30] border border-[#a8c7fa]/40 text-[#c2e7ff] px-5 py-2.5 rounded-full text-xs font-medium opacity-0 pointer-events-none transition-all duration-300 shadow-lg"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let tTmr;
+window.toast = m => {
+  const t = $('toast');
+  if (!t) return;
+  t.innerText = m;
+  t.classList.remove('opacity-0');
+  clearTimeout(tTmr);
+  tTmr = setTimeout(() => t.classList.add('opacity-0'), 2400);
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="supabase-config.js?v=20261203"></script>
+<script src="js/flixora-store.js?v=20261203"></script>
+<script src="js/flixora-login-3d.js?v=20261203"></script>
+<script src="js/flixora-admin.js?v=20261203"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  window.FlixoraAdmin.initAdminPage();
+});
+</script>
+</body>
+</html>
