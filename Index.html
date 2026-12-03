@@ -1161,7 +1161,8 @@ const api=async(ep,onStream)=>{
       }));
       return {results,total_pages:jd.pagination?.last_visible_page||1};
     }
-    const proxyBase=window.FLIXORA_SUPABASE_CONFIG?.tmdbProxyUrl || '/api/tmdb';
+    const isLocalHost=/^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+    const proxyBase=window.FLIXORA_SUPABASE_CONFIG?.tmdbProxyUrl || (isLocalHost ? '/api/tmdb' : 'https://comxecntwlntgvjbvkjs.supabase.co/functions/v1/hyper-task');
     const url=`${proxyBase}?ep=${encodeURIComponent(ep)}`;
     let r=await fetch(url);
     if(!r.ok)return null;
