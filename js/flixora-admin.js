@@ -180,11 +180,31 @@ window.FlixoraAdmin = (() => {
           </div>
         </div>
       `;
-      fetch('/api/analytics', { headers: authHeaders() }).then(r => r.ok ? r.json() : null).then(data => {
+      const loadAnalytics = async () => {
         const kpi = document.getElementById('analyticsKpiGrid');
         const evList = document.getElementById('analyticsEventsList');
+        let data = null;
+        try {
+          const r = await fetch('/api/analytics', { headers: authHeaders() });
+          if (r.ok) data = await r.json();
+        } catch {}
+        if (!data) {
+          try {
+            const cfg = window.FlixoraStore.getSupabaseConfig();
+            const tok = window.FlixoraStore.getAccessToken() || cfg.anonKey;
+            if (cfg.url && cfg.anonKey) {
+              const sr = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/app_settings?select=setting_value&setting_key=eq.site_analytics`, {
+                headers: { apikey: cfg.anonKey, Authorization: `Bearer ${tok}` }
+              });
+              if (sr.ok) {
+                const rows = await sr.json();
+                data = rows?.[0]?.setting_value || { visits: 0, clicks: 0, impressions: 0, adult18Visits: 0, searches: 0, recentEvents: [] };
+              }
+            }
+          } catch {}
+        }
         if (!kpi || !data) {
-          if (kpi) kpi.innerHTML = '<p class="text-xs text-amber-300 col-span-full">Analytics server unavailable or unauthorized.</p>';
+          if (kpi) kpi.innerHTML = '<p class="text-xs text-amber-300 col-span-full">Run 002_analytics_rpc.sql in Supabase SQL Editor to enable live cloud analytics on GitHub Pages.</p>';
           return;
         }
         const cards = [
@@ -205,7 +225,8 @@ window.FlixoraAdmin = (() => {
             ? data.recentEvents.map(e => `<div class="bg-[#111318] border border-white/5 rounded-xl px-3 py-2 text-xs flex justify-between gap-2"><span><b class="text-[#a8c7fa] uppercase">${esc(e.type)}</b> • ${esc(e.label || '-')}</span><span class="text-zinc-500 font-mono text-[10px]">${esc(e.ts)}</span></div>`).join('')
             : '<p class="text-xs text-zinc-500">No events recorded yet.</p>';
         }
-      }).catch(() => {});
+      };
+      loadAnalytics();
       return;
     }
 

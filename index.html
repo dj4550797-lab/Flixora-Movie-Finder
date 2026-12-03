@@ -1132,12 +1132,23 @@ const DED={
 
 function trackAnalytics(type, label = '', count = 1) {
   try {
-    fetch('/api/analytics/event', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, label, count }),
-      keepalive: true
-    }).catch(() => {});
+    const isLocalHost = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+    if (isLocalHost) {
+      fetch('/api/analytics/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, label, count }),
+        keepalive: true
+      }).catch(() => {});
+    } else {
+      const sbPub = 'sb_publishable__5xCvJeJren5zsyR33SkJQ_fYwAZIbX';
+      fetch('https://comxecntwlntgvjbvkjs.supabase.co/rest/v1/rpc/increment_flixora_analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: sbPub, Authorization: `Bearer ${sbPub}` },
+        body: JSON.stringify({ ev_type: type, ev_label: String(label || '').slice(0, 80), ev_count: count }),
+        keepalive: true
+      }).catch(() => {});
+    }
   } catch {}
 }
 
