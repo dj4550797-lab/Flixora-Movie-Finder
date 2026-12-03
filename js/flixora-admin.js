@@ -341,6 +341,14 @@ window.FlixoraAdmin = (() => {
                   <label class="block text-rose-300 mb-1">Adult (18+) Ad Script URL (Loads only on 18+ Page)</label>
                   <input id="adsterraAdultUrl" type="url" value="${esc(cfg.adsterra?.adultUrl || '')}" placeholder="Optional Adsterra Adult script URL" class="w-full bg-black/40 border border-rose-500/30 rounded-xl px-3 py-2 text-white font-mono">
                 </div>
+                <div>
+                  <label class="block text-zinc-400 mb-1">Banner / Native Ad Code (HTML / &lt;script&gt; for Homepage, Categories, Details &amp; Search)</label>
+                  <textarea id="adsterraBannerHtml" rows="3" placeholder="Paste Adsterra Banner / Native <script> code here..." class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-white font-mono text-[11px]">${esc(cfg.adsterra?.bannerHtml || '')}</textarea>
+                </div>
+                <div>
+                  <label class="block text-rose-300 mb-1">18+ Adult Banner / Native Ad Code (Loads only on 18+ Page)</label>
+                  <textarea id="adsterraAdultBannerHtml" rows="2" placeholder="Optional 18+ Banner <script> code..." class="w-full bg-black/40 border border-rose-500/30 rounded-xl px-3 py-2 text-white font-mono text-[11px]">${esc(cfg.adsterra?.adultBannerHtml || '')}</textarea>
+                </div>
               </div>
             </div>
 
@@ -430,7 +438,9 @@ window.FlixoraAdmin = (() => {
             enabled: document.getElementById('adsterraEnabled').checked,
             popunderUrl: document.getElementById('adsterraPopUrl').value.trim(),
             socialBarUrl: document.getElementById('adsterraSocialUrl').value.trim(),
-            adultUrl: document.getElementById('adsterraAdultUrl').value.trim()
+            adultUrl: document.getElementById('adsterraAdultUrl').value.trim(),
+            bannerHtml: document.getElementById('adsterraBannerHtml').value.trim(),
+            adultBannerHtml: document.getElementById('adsterraAdultBannerHtml').value.trim()
           }
         });
         window.toast?.(res.ok ? 'Ad settings saved!' : res.error);
@@ -698,26 +708,47 @@ window.FlixoraAdmin = (() => {
       document.head.appendChild(s);
     }
 
+    const adst = cfg.adsterra;
+    const customBanner = isRestrictedPage
+      ? (adst?.adultBannerHtml || adst?.bannerHtml || '')
+      : (adst?.bannerHtml || adst?.adultBannerHtml || '');
+
     slots.forEach(slot => {
       const el = document.getElementById(slot.id);
       if (!el) return;
-      if (!canLoadGlobal || !slot.enabled || !window.FlixoraStore.isValidAdUnitId(slot.unitId)) {
+      const canAdSense = canLoadGlobal && slot.enabled && window.FlixoraStore.isValidAdUnitId(slot.unitId);
+      const canAdsterraBanner = adst?.enabled !== false && Boolean(customBanner);
+
+      if (canAdSense) {
+        const key = `adsense:${cfg.publisherId}:${slot.unitId}`;
+        if (el.dataset.renderedKey === key) return;
+        el.dataset.renderedKey = key;
+        el.classList.remove('hidden');
+        el.innerHTML = `
+          <div class="my-4 p-3 rounded-2xl border border-white/10 bg-white/[0.03] text-center">
+            <div class="text-[10px] uppercase tracking-widest text-zinc-400 mb-2">Advertisement</div>
+            <ins class="adsbygoogle" style="display:block" data-ad-client="${esc(cfg.publisherId)}" data-ad-slot="${esc(slot.unitId)}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+          </div>
+        `;
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+      } else if (canAdsterraBanner) {
+        const key = `banner:${customBanner.length}:${customBanner.slice(0, 32)}`;
+        if (el.dataset.renderedKey === key) return;
+        el.dataset.renderedKey = key;
+        el.classList.remove('hidden');
+        el.innerHTML = `<div class="my-4 p-3 rounded-2xl border border-white/10 bg-white/[0.03] text-center"><div class="text-[10px] uppercase tracking-widest text-zinc-400 mb-2">Advertisement</div><iframe class="w-full min-h-[100px] border-0 bg-transparent overflow-hidden" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-top-navigation-by-user-activation"></iframe></div>`;
+        const ifr = el.querySelector('iframe');
+        if (ifr) {
+          ifr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;display:flex;justify-content:center;align-items:center;background:transparent;overflow:hidden;}</style></head><body>${customBanner}</body></html>`;
+        }
+      } else {
+        el.dataset.renderedKey = '';
         el.classList.add('hidden');
         el.innerHTML = '';
-        return;
       }
-      el.classList.remove('hidden');
-      el.innerHTML = `
-        <div class="my-4 p-3 rounded-2xl border border-white/10 bg-white/[0.03] text-center">
-          <div class="text-[10px] uppercase tracking-widest text-zinc-400 mb-2">Advertisement</div>
-          <ins class="adsbygoogle" style="display:block" data-ad-client="${esc(cfg.publisherId)}" data-ad-slot="${esc(slot.unitId)}" data-ad-format="auto" data-full-width-responsive="true"></ins>
-        </div>
-      `;
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
     });
 
-    // Dynamic Adsterra Script Loader (Standard on all pages, Adult script on 18+ page)
-    const adst = cfg.adsterra;
+    // Dynamic Adsterra Script Loader (Standard + Adult scripts across pages)
     if (adst?.enabled !== false && !document.getElementById('adminDashboardView')) {
       const loadScriptOnce = (id, src) => {
         if (!src || document.getElementById(id)) return;
@@ -731,7 +762,7 @@ window.FlixoraAdmin = (() => {
       };
       loadScriptOnce('fxAdsterraPop', adst?.popunderUrl);
       loadScriptOnce('fxAdsterraSocial', adst?.socialBarUrl);
-      if (window.page === 'adult18' && adst?.adultUrl) {
+      if (adst?.adultUrl) {
         loadScriptOnce('fxAdsterraAdult', adst.adultUrl);
       }
     }

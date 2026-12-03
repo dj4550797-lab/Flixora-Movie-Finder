@@ -78,7 +78,9 @@ window.FlixoraStore = (() => {
         enabled: true,
         popunderUrl: 'https://aarems.org/1/6b072404fbb88f3cbfb99b1ed7ddbd4d',
         socialBarUrl: 'https://bancadeltempoidea.org/14/124383b07abae4730ad6836ca16eb100',
-        adultUrl: ''
+        adultUrl: '',
+        bannerHtml: '',
+        adultBannerHtml: ''
       }
     },
     restricted: {
@@ -163,9 +165,25 @@ window.FlixoraStore = (() => {
       }
     } else if (typeof fetch === 'function') {
       try {
-        const res = await fetch('/api/public-settings');
-        if (res.ok) {
-          const payload = await res.json();
+        let payload = null;
+        const res = await fetch('/api/public-settings').catch(() => null);
+        if (res && res.ok) {
+          payload = await res.json();
+        } else {
+          // GitHub Pages / static fallback using public publishable anon key (RLS read-only)
+          const sbUrl = 'https://comxecntwlntgvjbvkjs.supabase.co';
+          const sbPub = 'sb_publishable__5xCvJeJren5zsyR33SkJQ_fYwAZIbX';
+          const hdrs = { apikey: sbPub, Authorization: `Bearer ${sbPub}` };
+          const [vR, sR] = await Promise.all([
+            fetch(`${sbUrl}/rest/v1/hero_trailer_variants?select=tmdb_id,media_type,title,lang_code,lang_label,youtube_video_id,is_active&is_active=eq.true`, { headers: hdrs }),
+            fetch(`${sbUrl}/rest/v1/app_settings?select=setting_key,setting_value`, { headers: hdrs })
+          ]);
+          payload = {
+            variants: vR.ok ? await vR.json() : [],
+            settings: sR.ok ? await sR.json() : []
+          };
+        }
+        if (payload) {
           if (Array.isArray(payload.variants)) {
             const map = {};
             payload.variants.forEach(row => {
@@ -474,7 +492,9 @@ window.FlixoraStore = (() => {
         enabled: nextCfg.adsterra?.enabled !== false,
         popunderUrl: String(nextCfg.adsterra?.popunderUrl || '').trim().slice(0, 300),
         socialBarUrl: String(nextCfg.adsterra?.socialBarUrl || '').trim().slice(0, 300),
-        adultUrl: String(nextCfg.adsterra?.adultUrl || '').trim().slice(0, 300)
+        adultUrl: String(nextCfg.adsterra?.adultUrl || '').trim().slice(0, 300),
+        bannerHtml: String(nextCfg.adsterra?.bannerHtml || '').trim().slice(0, 4000),
+        adultBannerHtml: String(nextCfg.adsterra?.adultBannerHtml || '').trim().slice(0, 4000)
       }
     };
 
