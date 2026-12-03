@@ -788,7 +788,7 @@ window.FlixoraAdmin = (() => {
     // Dynamic Adsterra Script Loader (Standard + Adult scripts across pages)
     if (adst?.enabled !== false && !document.getElementById('adminDashboardView')) {
       const loadScriptOnce = (id, src) => {
-        if (!src || document.getElementById(id)) return;
+        if (!src || document.getElementById(id) || document.querySelector(`script[src="${src}"]`)) return;
         const sc = document.createElement('script');
         sc.id = id;
         sc.setAttribute('data-cfasync', 'false');
