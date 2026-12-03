@@ -354,18 +354,46 @@ window.FlixoraAdmin = (() => {
 
           <div class="liquid-glass rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-xs font-bold uppercase text-zinc-300">Live Site &amp; Ad Preview (Inside Admin)</h4>
+              <h4 class="text-xs font-bold uppercase text-zinc-300">Visual Ad Placement Map (Where &amp; How Ads Appear)</h4>
               <div class="flex items-center gap-2">
                 <span id="adPreviewScriptStatus" class="text-[11px] text-[#a8c7fa]">Checking ad scripts...</span>
-                <button type="button" onclick="const f=document.getElementById('adminLivePreviewFrame');if(f)f.src='Index.html?preview='+Date.now()" class="m3-nav-btn px-3 py-1 rounded-full text-[11px] cursor-pointer">↻ Reload Preview</button>
+                <button type="button" onclick="const f=document.getElementById('adminLivePreviewFrame');if(f)f.src='index.html?preview='+Date.now()" class="m3-nav-btn px-3 py-1 rounded-full text-[11px] cursor-pointer">↻ Reload Preview</button>
               </div>
             </div>
-            <div class="rounded-2xl overflow-hidden border border-white/15 bg-black h-[380px]">
-              <iframe id="adminLivePreviewFrame" src="Index.html?preview=1" title="Flixora Live Ad Preview" class="w-full h-full border-0"></iframe>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-[11px]">
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
+                <p class="font-bold text-white">1. Homepage (Above Rows)</p>
+                <p class="text-zinc-400">Slot: <code>#adSlotHomepage</code></p>
+                <p class="${cfg.placements?.homepage && cfg.enabled ? 'text-emerald-300' : 'text-zinc-400'}">AdSense: ${cfg.placements?.homepage && cfg.enabled ? 'Active Banner' : 'Off'} • Adsterra: ${cfg.adsterra?.enabled !== false ? 'Popunder + Social Bar' : 'Off'}</p>
+              </div>
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
+                <p class="font-bold text-white">2. Movies / TV / Anime / K-Drama</p>
+                <p class="text-zinc-400">Slot: <code>#adSlotDedicated</code></p>
+                <p class="${cfg.placements?.homepage && cfg.enabled ? 'text-emerald-300' : 'text-zinc-400'}">AdSense: ${cfg.placements?.homepage && cfg.enabled ? 'Active Banner' : 'Off'} • Adsterra: ${cfg.adsterra?.enabled !== false ? 'Popunder + Social Bar' : 'Off'}</p>
+              </div>
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
+                <p class="font-bold text-white">3. Movie Details Modal</p>
+                <p class="text-zinc-400">Slot: <code>#adSlotDetails</code> (Above Dub Info)</p>
+                <p class="${cfg.placements?.movieDetails && cfg.enabled ? 'text-emerald-300' : 'text-zinc-400'}">AdSense: ${cfg.placements?.movieDetails && cfg.enabled ? 'Active Banner' : 'Off'}</p>
+              </div>
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
+                <p class="font-bold text-white">4. Search Results Page</p>
+                <p class="text-zinc-400">Slot: <code>#adSlotSearch</code> (Below Results)</p>
+                <p class="${cfg.placements?.searchResults && cfg.enabled ? 'text-emerald-300' : 'text-zinc-400'}">AdSense: ${cfg.placements?.searchResults && cfg.enabled ? 'Active Banner' : 'Off'}</p>
+              </div>
+              <div class="bg-[#111318] border border-rose-500/30 rounded-xl p-3 space-y-1">
+                <p class="font-bold text-rose-300">5. 18+ Page (Restricted)</p>
+                <p class="text-zinc-400">Google AdSense: <b>Always Excluded</b></p>
+                <p class="text-rose-200">Adult Ad Script: ${cfg.adsterra?.adultUrl ? 'Configured' : 'Not Configured'}</p>
+              </div>
+              <div class="bg-[#111318] border border-white/10 rounded-xl p-3 space-y-1">
+                <p class="font-bold text-white">6. Devices Enabled</p>
+                <p class="text-zinc-400">Desktop: ${cfg.placements?.desktop !== false ? 'Yes' : 'No'} • Mobile: ${cfg.placements?.mobile !== false ? 'Yes' : 'No'}</p>
+                <p class="text-[#a8c7fa]">Note: Live ads fill only on your registered domain, not localhost.</p>
+              </div>
             </div>
-            <div class="border border-dashed border-white/20 rounded-xl p-3 bg-black/40 text-center">
-              <span class="inline-block text-[10px] uppercase tracking-widest text-zinc-400 bg-white/5 px-2 py-0.5 rounded mb-1">Advertisement</span>
-              <p class="text-xs text-zinc-400">AdSense: ${cfg.enabled && val.valid ? `Active (${esc(cfg.publisherId)})` : 'Disabled'} • Adsterra: ${cfg.adsterra?.enabled !== false ? 'Active on Index.html' : 'Disabled'}</p>
+            <div class="rounded-2xl overflow-hidden border border-white/15 bg-black h-[340px]">
+              <iframe id="adminLivePreviewFrame" src="index.html?preview=1" title="Flixora Live Ad Preview" class="w-full h-full border-0"></iframe>
             </div>
           </div>
 
@@ -654,6 +682,7 @@ window.FlixoraAdmin = (() => {
 
     const slots = [
       { id: 'adSlotHomepage', enabled: cfg.placements?.homepage, unitId: cfg.adUnitIds?.homepage, pageKey: 'home' },
+      { id: 'adSlotDedicated', enabled: cfg.placements?.homepage, unitId: cfg.adUnitIds?.homepage, pageKey: 'dedicated' },
       { id: 'adSlotDetails', enabled: cfg.placements?.movieDetails, unitId: cfg.adUnitIds?.movieDetails, pageKey: 'details' },
       { id: 'adSlotSearch', enabled: cfg.placements?.searchResults, unitId: cfg.adUnitIds?.searchResults, pageKey: 'search' }
     ];

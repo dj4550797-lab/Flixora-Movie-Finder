@@ -8,7 +8,7 @@ const assert = require('assert');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const indexHtml = fs.readFileSync(path.join(root, 'Index.html'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const backupHtml = fs.readFileSync(path.join(root, '_backup_original', 'Index.html'), 'utf8');
 
 let passed = 0;
@@ -127,7 +127,7 @@ test('FlixoraStore: Upload validator rejects invalid MIME types and oversized fi
 });
 
 test('FlixoraStore: No service_role, TMDB key, or Supabase config exposed in Index.html', () => {
-  const files = ['Index.html', 'supabase-config.js', 'js/flixora-store.js', 'js/flixora-login-3d.js', 'js/flixora-admin.js', 'js/flixora-person.js'];
+  const files = ['index.html', 'supabase-config.js', 'js/flixora-store.js', 'js/flixora-login-3d.js', 'js/flixora-admin.js', 'js/flixora-person.js'];
   for (const f of files) {
     const txt = fs.readFileSync(path.join(root, f), 'utf8');
     assert(!/service_role/i.test(txt), `Forbidden service_role reference found in ${f}`);

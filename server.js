@@ -238,7 +238,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // 6. Static File Serving (with Range support for uploaded MP4/WebM streaming)
-    const rel = pathname === '/' ? 'Index.html' : pathname.replace(/^\/+/, '');
+    const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
     const baseName = path.basename(rel);
     if (BLOCKED_FILES.has(baseName) || rel.includes('..') || rel.startsWith('_backup_original/') || rel.startsWith('supabase/') || rel.startsWith('data/')) {
       res.writeHead(403, { 'Content-Type': 'text/plain' });
