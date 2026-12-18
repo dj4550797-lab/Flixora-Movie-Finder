@@ -280,8 +280,8 @@ Character assets by [vinish.dev](https://vinish.dev/free-3d-models/character-ani
 
 ### The Future of Entertainment
 
-![Coming Soon](https://img.shields.io/badge/COMING_SOON-FLIXORA_STREAMING-8B5CF6?style=for-the-badge)
-![Development](https://img.shields.io/badge/STATUS-IN_DEVELOPMENT-F59E0B?style=for-the-badge)
+![Coming Soon](https://img.shields.io/badge/COMING_SOON-FLIXORA_STREAMING-8B5CF6?style=for-the-badge)](https://dj4550797-lab.github.io/Flixora-Movie-Finder/animation.html)
+![Development](https://img.shields.io/badge/STATUS-IN_DEVELOPMENT-F59E0B?style=for-the-badge)](https://dj4550797-lab.github.io/Flixora-Movie-Finder/animation.html)
 
 **One Platform. Multiple Entertainment Worlds.**
 
