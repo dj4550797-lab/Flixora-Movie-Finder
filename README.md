@@ -177,6 +177,201 @@ Flixora aims to make entertainment discovery more intuitive, immersive and acces
 
 ---
 
+## Advanced Media Intelligence
+
+Flixora provides a detailed entertainment research
+experience through dynamically fetched media metadata,
+interactive profiles and cinematic previews.
+
+| Feature | Capabilities |
+| :--- | :--- |
+| Cinematic Hero | Rotating trailers, audio controls and featured titles |
+| Global Trending | Top 10 rankings and auto-scrolling collections |
+| Smart Discovery | Search suggestions and category-based exploration |
+| Media Identification | IMDb and TMDB identifiers with quick copying |
+| Media Intelligence | Ratings, runtime, genres and detailed storylines |
+| Regional Availability | Country-specific OTT and theatrical information |
+| Cast Intelligence | Actor, director and writer information |
+| Star Profiles | Career statistics, biography and social links |
+| Filmography | Movies, television and upcoming projects |
+| Media Gallery | Images, trailers, clips and featurettes |
+| Box Office | Production budgets and reported revenue |
+| Language Discovery | Original and reported dubbed languages |
+| Content Safety | Age-restricted content permission flow |
+| Dynamic Metadata | Information retrieved from external media APIs |
+
+## Mobile Experience
+
+<div align="center">
+
+### Cinematic Discovery & Movie Intelligence
+
+<table>
+<tr>
+<td align="center" width="33%">
+<img src="assets/readme/mobile-home.webp" width="100%" alt="Mobile cinematic homepage">
+<b>Cinematic Homepage</b>
+</td>
+<td align="center" width="33%">
+<img src="assets/readme/trending-discovery.webp" width="100%" alt="Trending discovery">
+<b>Trending & Discovery</b>
+</td>
+<td align="center" width="33%">
+<img src="assets/readme/movie-details.webp" width="100%" alt="Movie details">
+<b>Movie Intelligence</b>
+</td>
+</tr>
+</table>
+
+### Regional Availability & Media Analytics
+
+<table>
+<tr>
+<td align="center" width="33%">
+<img src="assets/readme/ott-cast-trailers.webp" width="100%" alt="OTT availability and cast">
+<b>OTT, Cast & Trailers</b>
+</td>
+<td align="center" width="33%">
+<img src="assets/readme/box-office-gallery.webp" width="100%" alt="Box office information">
+<b>Box Office Analytics</b>
+</td>
+<td align="center" width="33%">
+<img src="assets/readme/audio-languages.webp" width="100%" alt="Audio language information">
+<b>Language Discovery</b>
+</td>
+</tr>
+</table>
+
+### Flixora Star Intelligence
+
+<table>
+<tr>
+<td align="center" width="33%">
+<img src="assets/readme/star-profile.webp" width="100%" alt="Actor profile">
+<b>Star Profile</b>
+</td>
+<td align="center" width="33%">
+<img src="assets/readme/star-media.webp" width="100%" alt="Actor media gallery">
+<b>Photos & Videos</b>
+</td>
+<td align="center" width="33%">
+<img src="assets/readme/star-projects-awards.webp" width="100%" alt="Upcoming projects and awards">
+<b>Projects & Recognition</b>
+</td>
+</tr>
+</table>
+
+</div>
+
+> Screenshots captured from the Flixora web application.
+> Media information is supplied by external providers
+> and may change over time.
+
+---
+
+## Flixora Star Profile
+
+Explore entertainment personalities through dedicated
+interactive profiles.
+
+- Actor and crew identification
+- IMDb and TMDB person identifiers
+- Profile photographs
+- Date and place of birth
+- Career statistics
+- Movie and television filmography
+- Social media links
+- Featured photos and videos
+- Multiple trailers and clips
+- Upcoming and announced projects
+- Known-for titles
+- Awards and recognition
+
+---
+
+## Cinematic Trailer Engine
+
+Flixora integrates cinematic media previews into
+its entertainment discovery experience.
+
+- Featured hero trailers
+- Automatic hero rotation
+- Manual hero navigation
+- Audio selection and mute controls
+- Multiple trailer previews
+- Featurettes and promotional clips
+- YouTube video integration
+- Interactive media galleries
+- Related media exploration
+
+Trailer availability depends on external providers,
+regional restrictions and playback permissions.
+
+---
+
+## Content Safety & Age Restrictions
+
+Flixora includes a content restriction and
+permission flow for age-restricted media.
+
+The intended safety architecture includes:
+
+- Content classification
+- Age-restricted content handling
+- Explicit permission prompts
+- Administrator-managed access policies
+- Supabase authentication
+- Database-level authorization policies
+
+Permission prompts alone do not constitute verified
+age assurance. Production deployments must verify
+authorization and content-safety enforcement.
+
+---
+
+## Dynamic Media Data
+
+Flixora retrieves entertainment information from
+external metadata services rather than relying
+entirely on a static catalog.
+
+Available information may include:
+
+- Trending movies and television shows
+- Release dates and theatrical status
+- Ratings and audience votes
+- Cast and crew information
+- Upcoming entertainment projects
+- Regional streaming availability
+- Production and box office information
+- Trailers and promotional videos
+- Language and translation metadata
+
+Data freshness and accuracy depend on the upstream
+provider. Translation metadata does not necessarily
+confirm the availability of a dubbed audio track.
+
+---
+
+## Interactive Product Preview
+
+<div align="center">
+
+<a href="https://dj4550797-lab.github.io/Flixora-Movie-Finder/">
+<img src="https://img.shields.io/badge/EXPLORE_INTERACTIVE_PLATFORM-00C6FF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Explore Flixora">
+</a>
+
+<a href="https://dj4550797-lab.github.io/Flixora-Movie-Finder/animation.html">
+<img src="https://img.shields.io/badge/WATCH_STREAMING_PREVIEW-8B5CF6?style=for-the-badge&logo=youtube&logoColor=white" alt="Streaming Preview">
+</a>
+
+</div>
+
+Desktop promotional previews and animated product
+demonstrations will be added as they become available.
+
+---
+
 ## Technology Stack
 
 <div align="center">
